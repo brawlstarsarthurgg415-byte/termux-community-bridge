@@ -1,50 +1,50 @@
 # Termux Community Bridge
 
-TCB is a diagnostics and compatibility layer for community applications running on Android through Termux.
+TCB is a read-only diagnostics and compatibility project for community software running on Android/Termux.
 
 ## Umbrel Community App Store
 
-This repository now includes the Umbrel community-store descriptor:
-
 - Store ID: `termuxbridge`
-- Store name: `Termux Community Bridge`
-- Store manifest: `umbrel-app-store.yml`
+- App ID: `termuxbridge-server`
+- Store URL: `https://github.com/brawlstarsarthurgg415-byte/termux-community-bridge`
 
-Add this repository URL in Umbrel's Community App Stores screen:
+Add the store URL in Umbrel's Community App Stores screen. The store now contains an app package at `termuxbridge-server/`.
 
-`https://github.com/brawlstarsarthurgg415-byte/termux-community-bridge`
+## TCB Server app
 
-**Important:** the store descriptor is in place, but no installable Umbrel app is published yet. TCB is currently a Termux CLI diagnostic tool; it does not yet have the containerized service and host-side bridge required for a useful Umbrel app. Adding the store can register the catalog, but it will not make TCB appear as an installable app yet.
+The Umbrel app provides a small web dashboard and JSON API:
 
-The official Umbrel community-store format requires an `umbrel-app-store.yml` at the repository root, and each published app needs its own folder containing `umbrel-app.yml` and `docker-compose.yml`. App IDs must begin with the store ID. See the [official template](https://github.com/getumbrel/umbrel-community-app-store).
+- `/` — dashboard
+- `/api/health` — service health
+- `/api/doctor` — read-only environment report
 
-## Execution routes
-- **Native**: runs directly in Termux.
-- **Adapted**: needs a Termux-specific package, wrapper, or configuration.
-- **VM**: needs a Linux guest for capabilities unavailable to Android apps.
+The container is built for `linux/amd64` and `linux/arm64` and published to GHCR by GitHub Actions. The first published image must be made public in the GitHub Packages settings before Umbrel can pull it.
 
-## Current status
-Milestone 0.1 is read-only diagnostics. It does not install packages, start services, mount filesystems, or modify user data.
+**Important limitation:** the current dashboard diagnoses its own container only. It does not inspect the Android/Termux host, control QEMU, or manage VMs. A separate Termux-side agent and an authenticated local connection are needed for host diagnostics. No privileged host mounts or Docker socket access are enabled.
 
-## Build and run
-    pkg install golang
+## Build and run locally
+
+    go test ./...
+    go run ./cmd/server
+
+Open `http://localhost:8080`.
+
+Build the CLI:
+
     GOTOOLCHAIN=local go build -o tcb ./cmd/tcb
     ./tcb doctor
     ./tcb doctor --json
 
-The binary uses only the Go standard library. Go 1.22+ is required to build.
+Go 1.22+ is required. The project uses the Go standard library.
 
-## Roadmap
-- [x] Read-only environment diagnostics
-- [ ] Machine-readable app compatibility manifests
-- [ ] Native / Adapted / VM classification
-- [ ] Safe preflight checks and reproducible reports
-- [ ] Umbrel app package and Termux host bridge
+## Compatibility model
 
-Compatibility is a testing goal, not a universal promise. Results will be reported per app and device profile.
+- **Native**: runs directly in Termux.
+- **Adapted**: needs a Termux-specific package, wrapper, or configuration.
+- **VM**: needs a Linux guest for capabilities unavailable to Android apps.
+
+Compatibility is tested per app and device profile; universal compatibility is not assumed.
 
 ## Safety
-TCB will not silently install software or change device configuration. Future modifying operations must require explicit user action.
 
-## Contributing
-Include device model, Android version, Termux version, app version, exact command, and relevant logs. Never include passwords, tokens, or private keys.
+The current diagnostics are read-only. They do not install packages, start host services, mount filesystems, or modify user data. Never include passwords, tokens, or private keys in reports or issues.
