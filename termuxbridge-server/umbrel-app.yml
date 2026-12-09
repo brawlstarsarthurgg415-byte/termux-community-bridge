@@ -1,0 +1,25 @@
+manifestVersion: 1
+id: termuxbridge-server
+name: Termux Community Bridge
+tagline: Diagnóstico leve do ambiente Umbrel
+icon: https://raw.githubusercontent.com/brawlstarsarthurgg415-byte/termux-community-bridge/main/termuxbridge-server/icon.svg
+category: Development
+version: "0.2.0"
+port: 8080
+description: >-
+  Painel web leve para consultar o estado e as ferramentas disponíveis
+  no container do aplicativo. Execução somente de leitura.
+developer: Termux Community Bridge
+website: https://github.com/brawlstarsarthurgg415-byte/termux-community-bridge
+submitter: brawlstarsarthurgg415-byte
+submission: https://github.com/brawlstarsarthurgg415-byte/termux-community-bridge
+repo: https://github.com/brawlstarsarthurgg415-byte/termux-community-bridge
+support: https://github.com/brawlstarsarthurgg415-byte/termux-community-bridge/issues
+gallery: []
+releaseNotes: >-
+  Primeira versão do painel web com API de saúde e diagnóstico somente de leitura.
+  O diagnóstico é limitado ao container; não acessa o Android hospedeiro.
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
