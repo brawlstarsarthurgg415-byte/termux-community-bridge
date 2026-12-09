@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: termuxbridge-server
 name: Termux Community Bridge
-tagline: Diagnóstico leve do ambiente Umbrel
+tagline: Diagnóstico do ambiente
 icon: https://raw.githubusercontent.com/brawlstarsarthurgg415-byte/termux-community-bridge/main/termuxbridge-server/icon.svg
 category: Development
 version: "0.2.0"
