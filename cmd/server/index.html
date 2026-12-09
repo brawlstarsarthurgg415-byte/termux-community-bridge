@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <title>Termux Community Bridge</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1117;--panel:#121c25;--line:#263744;--muted:#9aabb8;--text:#edf4f8;--accent:#48d597;--warn:#f4c56a}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#173329 0,transparent 34%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+    main{width:min(980px,100%);margin:auto;padding:28px 18px 56px}.top{display:flex;align-items:center;gap:14px}.logo{width:48px;height:48px;border:1px solid #2e5b4b;border-radius:14px;display:grid;place-items:center;color:var(--accent);font-weight:800;font-size:20px;background:#10271f}
+    h1{font-size:clamp(22px,5vw,32px);margin:0}.sub{color:var(--muted);margin:5px 0 0}.status{margin:24px 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:flex;align-items:center;gap:10px}
+    .dot{width:9px;height:9px;border-radius:50%;background:var(--warn)}.dot.ok{background:var(--accent)}.status span:last-child{color:var(--muted);font-size:13px;margin-left:auto}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}.v{font-size:19px;font-weight:650;margin-top:8px;overflow-wrap:anywhere}
+    section{margin-top:24px}h2{font-size:18px;margin:0 0 12px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    button{background:var(--accent);color:#062016;border:0;border-radius:10px;padding:11px 15px;font-weight:700;min-height:44px;cursor:pointer}button:focus-visible{outline:3px solid white;outline-offset:3px}
+    .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}.check{display:flex;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#0f1820}.check small{color:var(--muted);overflow-wrap:anywhere}.yes{color:var(--accent)}.no{color:var(--warn)}
+    .notice{border-left:3px solid var(--warn);padding:12px 14px;background:#211d13;border-radius:0 10px 10px 0;color:#e9d9b5;line-height:1.5}.foot{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6}
+    @media(max-width:480px){main{padding:20px 14px 40px}.status{align-items:flex-start;flex-wrap:wrap}.status span:last-child{margin-left:19px;width:100%}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="logo" aria-hidden="true">TCB</div>
+    <div><h1>Termux Community Bridge</h1><p class="sub">Painel de diagnóstico do ambiente</p></div>
+  </header>
+  <div class="status" role="status" aria-live="polite"><i id="dot" class="dot"></i><strong id="state">Conectando ao servidor…</strong><span id="updated">Aguardando leitura</span></div>
+  <div class="grid" aria-label="Resumo do sistema">
+    <article class="card"><div class="k">Sistema</div><div class="v" id="platform">—</div></article>
+    <article class="card"><div class="k">Arquitetura</div><div class="v" id="arch">—</div></article>
+    <article class="card"><div class="k">Memória total</div><div class="v" id="memory">—</div></article>
+    <article class="card"><div class="k">Espaço livre</div><div class="v" id="disk">—</div></article>
+  </div>
+  <section>
+    <div class="toolbar"><h2>Verificação de ferramentas</h2><button id="refresh" type="button">Atualizar diagnóstico</button></div>
+    <div class="checks" id="checks"><div class="card">Carregando…</div></div>
+  </section>
+  <section><h2>Limite importante</h2><div class="notice">Este painel executa o diagnóstico dentro do próprio container Umbrel. Ele ainda não acessa o Termux/Android hospedeiro nem controla máquinas virtuais. Para isso será necessário instalar um agente local separado no Termux.</div></section>
+  <p class="foot">TCB 0.2.0 · Somente leitura · Nenhum pacote é instalado e nenhum serviço do host é iniciado.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function setText(id, value){$(id).textContent = value || "Não disponível";}
+async function load(){
+  $("state").textContent = "Executando diagnóstico…";
+  $("dot").classList.remove("ok");
+  $("refresh").disabled = true;
+  try{
+    const response = await fetch("/api/doctor",{cache:"no-store"});
+    if(!response.ok) throw new Error("HTTP "+response.status);
+    const data = await response.json();
+    setText("platform",data.goos);
+    setText("arch",data.architecture);
+    setText("memory",data.memory_total);
+    setText("disk",data.disk_free);
+    $("checks").replaceChildren();
+    for(const item of data.checks || []){
+      const row = document.createElement("div"); row.className="check";
+      const name=document.createElement("strong"); name.textContent=item.name;
+      const value=document.createElement("small"); value.className=item.present?"yes":"no"; value.textContent=item.present?"Encontrado":"Ausente";
+      row.append(name,value); $("checks").append(row);
+    }
+    $("dot").classList.add("ok"); $("state").textContent="Servidor funcionando";
+    $("updated").textContent="Atualizado às "+new Date().toLocaleTimeString("pt-BR");
+  }catch(error){
+    $("state").textContent="Não foi possível consultar o servidor";
+    $("updated").textContent=error.message;
+  }finally{$("refresh").disabled=false;}
+}
+$("refresh").addEventListener("click",load); load();
+</script>
+</body>
+</html>
