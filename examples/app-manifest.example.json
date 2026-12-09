@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "community.example",
+  "name": "Example community application",
+  "upstream": "https://example.invalid/project",
+  "description": "Template only; replace with a real upstream project before testing.",
+  "requirements": {
+    "commands": ["git"],
+    "architectures": ["arm64"],
+    "routes": ["native", "adapted", "vm"],
+    "privileges": [],
+    "network": false
+  },
+  "tests": [],
+  "status": "unknown"
+}
