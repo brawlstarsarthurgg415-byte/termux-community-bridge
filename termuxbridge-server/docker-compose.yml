@@ -1,0 +1,11 @@
+version: "3.7"
+services:
+  app_proxy:
+    environment:
+      APP_HOST: termuxbridge-server_server_1
+      APP_PORT: 8080
+  server:
+    image: ghcr.io/brawlstarsarthurgg415-byte/termux-community-bridge:latest
+    init: true
+    restart: on-failure
+    user: "10001:10001"
